@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read Later</title>
+<meta name="description" content="我的稍后读：文章、视频与收藏网站汇总。">
+<meta property="og:title" content="Read Later">
+<meta property="og:description" content="我的稍后读：文章、视频与收藏网站汇总。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1917'/%3E%3Cpath d='M9 8h7a5 5 0 0 1 0 10H13v6H9z' fill='%23fcfbf9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到列表</a>
+
+<header class="masthead">
+  <h1 class="wordmark">Read Later</h1>
+  <p class="tagline" id="tagline">正在载入收藏…</p>
+</header>
+
+<div class="bar">
+  <nav class="tabs" id="tabs" aria-label="分类"></nav>
+  <div class="tools">
+    <label class="search" for="q">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"></circle><path d="M11 11l4 4"></path></svg>
+      <input id="q" type="search" placeholder="搜索标题、作者、标签" autocomplete="off" spellcheck="false">
+    </label>
+    <button class="icon-btn" id="theme" type="button" title="切换深浅色" aria-label="切换深浅色">◐</button>
+  </div>
+</div>
+
+<section class="filters" aria-label="筛选">
+  <div class="chips" id="status-chips"></div>
+  <div class="chips tags" id="tag-chips"></div>
+  <div class="filters-foot">
+    <span id="result-count" class="count"></span>
+    <button class="link-btn" id="sort" type="button">最新在前 ↓</button>
+  </div>
+</section>
+
+<main id="main">
+  <div id="list" class="list" aria-live="polite"></div>
+  <p class="empty" id="empty" hidden>没有匹配的条目。<button class="link-btn" id="reset" type="button">清除筛选</button></p>
+</main>
+
+<footer class="colophon">
+  <p>数据来自飞书「收藏夹」表格，由 <code>scripts/sync_feishu.py</code> 同步生成。</p>
+  <p id="stamp"></p>
+</footer>
+
+<script src="./assets/app.js"></script>
+</body>
+</html>
