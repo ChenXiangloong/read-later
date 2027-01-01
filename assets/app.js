@@ -21,7 +21,19 @@ const MARKS = {
   'TikTok': 'TT',
   '知乎': '知',
   'X': 'X',
+  'App 链接': 'APP',
 };
+
+// 只放行 http(s) 和已知的 App 自定义 scheme，避免 javascript: 之类伪协议
+const HTTP_URL = /^https?:\/\//i;
+const APP_URL = /^(weread|bilibili|xhs|xiaohongshu|obsidian|notion|raycast|zotero|marginnote|things|bear|craft):/i;
+
+function linkAttrs(url) {
+  const u = url || '';
+  if (HTTP_URL.test(u)) return ` href="${esc(u)}" target="_blank" rel="noopener noreferrer"`;
+  if (APP_URL.test(u)) return ` href="${esc(u)}"`;
+  return '';
+}
 
 const state = { tab: 'all', tag: '', status: 'all', q: '', sort: 'desc' };
 let library = { items: [], counts: {}, generatedAt: '' };
@@ -156,9 +168,8 @@ function filtered() {
 }
 
 function rowHTML(item) {
-  const href = /^https?:\/\//i.test(item.url || '') ? esc(item.url) : '';
-  const tag = href ? 'a' : 'div';
-  const attrs = href ? ` href="${href}" target="_blank" rel="noopener noreferrer"` : '';
+  const attrs = linkAttrs(item.url);
+  const tag = attrs ? 'a' : 'div';
   const meta = [
     item.source ? `<span class="src">${esc(item.source)}</span>` : '',
     item.group === 'site'

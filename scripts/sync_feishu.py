@@ -98,13 +98,19 @@ def fetch_sheet(name: str) -> list[list[str]]:
 
 def host_of(url: str) -> str:
     try:
-        return (urllib.parse.urlparse(url).hostname or "").lower()
+        parsed = urllib.parse.urlparse(url)
     except ValueError:
         return ""
+    if parsed.scheme not in ("http", "https", ""):
+        # 自定义 scheme（如 weread://），没有域名，保留 scheme 便于辨认
+        return f"{parsed.scheme}://"
+    return (parsed.hostname or "").lower()
 
 
 def platform_of(url: str) -> str:
     host = host_of(url)
+    if host.endswith("://"):
+        return "App 链接"
     if host in PLATFORM_BY_HOST:
         return PLATFORM_BY_HOST[host]
     if host.endswith(".substack.com"):
