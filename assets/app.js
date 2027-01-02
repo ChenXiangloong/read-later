@@ -29,6 +29,11 @@ const IMG_LOGOS = {
   '豆瓣': { src: './assets/icons/douban.png', key: 'douban' },
 };
 
+// App 链接按自定义 scheme 认平台，比如微信读书用微信的图标
+const SCHEME_LOGOS = {
+  weread: 'wechat',
+};
+
 // 只放行 http(s) 和已知的 App 自定义 scheme，避免 javascript: 之类伪协议
 const HTTP_URL = /^https?:\/\//i;
 const APP_URL = /^(weread|bilibili|xhs|xiaohongshu|obsidian|notion|raycast|zotero|marginnote|things|bear|craft):/i;
@@ -105,7 +110,8 @@ function markHTML(item) {
       `<img class="fav" src="${esc(imgLogo.src)}" alt="" width="32" height="32"></span>`;
   }
 
-  const logo = LOGOS[item.platform];
+  const scheme = (item.url || '').match(/^([a-z][a-z0-9+.-]*):/i);
+  const logo = (scheme && SCHEME_LOGOS[scheme[1].toLowerCase()]) || LOGOS[item.platform];
   if (logo) {
     return `<span class="mark" data-p="${logo}" aria-hidden="true">` +
       `<svg class="logo"><use href="#i-${logo}"></use></svg></span>`;
