@@ -9,19 +9,24 @@ const TABS = [
   { key: 'site', label: '网站' },
 ];
 
-const MARKS = {
-  '公众号': '微',
-  'YouTube': 'YT',
-  '豆瓣': '豆',
-  '小宇宙': '宇',
-  'Substack': 'SB',
-  '小红书': '书',
-  'GitHub': 'GH',
-  'Bilibili': 'B',
-  'TikTok': 'TT',
-  '知乎': '知',
-  'X': 'X',
-  'App 链接': 'APP',
+// 平台图标：值对应 index.html 里 <symbol id="i-xxx"> 的 id
+const LOGOS = {
+  '公众号': 'wechat',
+  'YouTube': 'youtube',
+  '小宇宙': 'cosmos',
+  'Substack': 'substack',
+  '小红书': 'xiaohongshu',
+  'GitHub': 'github',
+  'Bilibili': 'bilibili',
+  'TikTok': 'tiktok',
+  '知乎': 'zhihu',
+  'X': 'x',
+  'App 链接': 'app',
+};
+
+// 少数平台用现成的位图图标（官方 favicon，自带品牌配色）
+const IMG_LOGOS = {
+  '豆瓣': { src: './assets/icons/douban.png', key: 'douban' },
 };
 
 // 只放行 http(s) 和已知的 App 自定义 scheme，避免 javascript: 之类伪协议
@@ -87,9 +92,32 @@ function groupLabel(savedAt) {
   return `${y} · ${m}`;
 }
 
-function markOf(item) {
-  if (MARKS[item.platform]) return MARKS[item.platform];
-  return (item.platform || '??').slice(0, 2).toUpperCase();
+function hostOf(item) {
+  const host = (item.host || '').replace(/^www\./i, '');
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host) ? host : '';
+}
+
+// 平台用内嵌 SVG 图标；普通网站用站点 favicon，取不到时退回首字母
+function markHTML(item) {
+  const imgLogo = IMG_LOGOS[item.platform];
+  if (imgLogo) {
+    return `<span class="mark" data-p="${imgLogo.key}" aria-hidden="true">` +
+      `<img class="fav" src="${esc(imgLogo.src)}" alt="" width="32" height="32"></span>`;
+  }
+
+  const logo = LOGOS[item.platform];
+  if (logo) {
+    return `<span class="mark" data-p="${logo}" aria-hidden="true">` +
+      `<svg class="logo"><use href="#i-${logo}"></use></svg></span>`;
+  }
+
+  const host = hostOf(item);
+  const glyph = `<span class="glyph">${esc((item.platform || host || '??').slice(0, 2).toUpperCase())}</span>`;
+  if (!host) return `<span class="mark" aria-hidden="true">${glyph}</span>`;
+
+  return `<span class="mark" aria-hidden="true">` +
+    `<img class="fav" src="https://favicon.im/${esc(host)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` +
+    `${glyph}</span>`;
 }
 
 /* ── 渲染：分类与筛选 ─────────────────── */
@@ -188,7 +216,7 @@ function rowHTML(item) {
       : '';
 
   return `<${tag} class="row${item.state === 'done' ? ' is-done' : ''}"${attrs}>
-    <span class="mark" aria-hidden="true">${esc(markOf(item))}</span>
+    ${markHTML(item)}
     <div class="body">
       <span class="title">${esc(item.title)}${star}</span>
       <p class="meta">${meta}</p>
@@ -228,6 +256,11 @@ function renderAll() {
 /* ── 事件 ─────────────────────────────── */
 
 function bind() {
+  // favicon 加载失败就移除图片，露出底下的首字母
+  $('list').addEventListener('error', (e) => {
+    if (e.target instanceof HTMLImageElement && e.target.classList.contains('fav')) e.target.remove();
+  }, true);
+
   $('tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab]');
     if (!btn) return;
